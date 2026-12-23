@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bey X strategy lab</title>
-<meta name="claude:search" content="A Beyblade X strategy tool. Type the name of a Beyblade X top, such as Dran Sword 3-60F, and read how to launch it, how it dashes, how hard it hits and what it beats. A test stadium spins that one top so you can watch its movement. The page takes the colour of the top's type.">
+<meta name="claude:search" content="A Beyblade X strategy tool. Type the name of a Beyblade X top, such as Dran Sword 3-60F, and read how to launch it, how it dashes, how hard it hits and what it beats. A test stadium spins that one top so you can watch its movement. A battles-played slider shows how wear weakens the parts and explains why. The page takes the colour of the top's type.">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#15161a,#f1f1ee);--soft:light-dark(#55575f,#b3b5bb);--line:light-dark(#d9dade,#36383f);--type:#1b56d6}
@@ -26,29 +26,35 @@ select{width:100%;border:1px solid #fff;background:#fff;color:#15161a;padding:0 
 #cv{width:100%;aspect-ratio:1/1.04;display:block;touch-action:manipulation}
 #ctl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}#ctl button{border:0;padding:0 16px;background:#fff;color:#15161a}#ctl #go{background:#15161a;color:#fff}
 #log{font-size:15px;margin-top:8px;min-height:3.1em}
+#use{margin-top:18px}#ws{width:100%;accent-color:#15161a;display:block;margin:0}#wt{font-size:15px}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="top" class="band"><div class="in">
 <form id="f"><input id="q" list="dl" autocomplete="off" aria-label="Beyblade X name" placeholder="Beyblade X name, like Dran Sword 3-60F"><datalist id="dl"></datalist><button>Get strategy</button></form>
 <div id="pre"></div><div id="msg" role="status"></div>
 <div class="hero"><div><h1 id="name"></h1><p id="sub"></p><p id="verdict"></p>
-<div id="parts"><div><label for="rs">Ratchet</label><select id="rs"></select></div><div><label for="bs">Bit</label><select id="bs"></select></div></div></div>
+<div id="parts"><div><label for="rs">Ratchet</label><select id="rs"></select></div><div><label for="bs">Bit</label><select id="bs"></select></div></div>
+<div id="use"><label for="ws">Battles played: <output id="wn" for="ws">0</output></label><input id="ws" type="range" min="0" max="500" step="10" value="0"><p id="wt"></p></div></div>
 <div><canvas id="cv" role="img" aria-label="Test stadium seen from above with one spinning top"></canvas>
 <div id="ctl"><div><label for="ls">Test launch</label><select id="ls"><option value="flat">Flat, near the middle</option><option value="bank">Tilted, towards the rail</option><option value="rush">Hard, straight across</option></select></div><button id="go">Launch</button><button id="sp" aria-pressed="false">Speed 1x</button></div>
 <p id="log" role="status"></p></div></div></div></section>
 <style>
 #plan ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}#plan li p{margin-top:6px}
 #stad{border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 32px;padding:18px 0;border-bottom:1px solid var(--line)}.row b{display:block;font-weight:600}
-.bar{height:10px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;background:var(--type)}
+.bar{height:10px;background:var(--line);margin-top:8px}.bar{position:relative}.bar i{display:block;height:100%;background:var(--type)}.bar s{position:absolute;top:-4px;height:18px;width:3px;background:var(--ink)}.lost{font-size:14px;color:var(--soft);margin-top:6px}
+#wear .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}#wear .g p,#wear .in>p{margin-top:8px}@media(max-width:760px){#wear .g{grid-template-columns:minmax(0,1fr)}}
 #up{background:var(--type);color:#fff}#up .g{display:grid;grid-template-columns:1fr 1fr;gap:32px}#up p{margin-top:8px}#up button{margin-top:14px;border:0;background:#fff;color:#15161a;padding:0 16px}
 footer{font-size:14px;color:var(--soft)}footer a{color:inherit}footer p+p{margin-top:8px}
 @media(max-width:760px){#plan ol,#up .g,.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="plan" class="band"><div class="in"><h2>How to play it</h2><ol id="ol"></ol></div></section>
 <section id="stad" class="band"><div class="in"><h2>How it does in the stadium</h2><div id="rows"></div></div></section>
+<section id="wear" class="band" style="padding-top:0"><div class="in"><h2>Why it gets weaker with use</h2><p>Every launch and hit rubs a little off the parts. Move the “Battles played” slider to see the effect on this build.</p><div class="g" id="wg"></div>
+<p><b>What to do:</b> swap the bit first, then the ratchet. Use an older set for practice, save a fresh one for matches, and wipe the bit with a dry cloth after playing. If the ratchet no longer gives a firm click, replace it.</p>
+<p>It also weakens during each battle: spin runs down, so its last hits are softer than its first. A fresh launch brings that back, but worn parts stay worn.</p></div></section>
 <section class="band" style="padding-top:0"><div class="in"><h2>Against each type</h2><div id="vs"></div></div></section>
 <section id="up" class="band"><div class="in g"><div><h3>How it wins and loses</h3><p id="wl"></p></div><div><h3>Build to try next</h3><p id="mt"></p><button id="mb">Load this build</button></div></div></section>
-<footer class="band"><div class="in"><p>Part stats are the listed product values, collected from <a href="https://byybladebuilder.com/parts">BYY Blade Builder</a>, with names and some weights from <a href="https://rankly.it/en/bey">Rankly</a>. Tournament builds are from <a href="https://beywatch.gg/">Beywatch</a>, late December 2026. The advice is worked out from those numbers, and the test stadium is a simplified model, so your own launches can turn out differently.</p><p>CX blades are scored without their separate assist blade. Low Point's stats are estimated from Point. This is an unofficial fan tool.</p></div></footer>
+<footer class="band"><div class="in"><p>Part stats are the listed product values, collected from <a href="https://byybladebuilder.com/parts">BYY Blade Builder</a>, with names and some weights from <a href="https://rankly.it/en/bey">Rankly</a>. Tournament builds are from <a href="https://beywatch.gg/">Beywatch</a>, late December 2026. The advice is worked out from those numbers, and the test stadium is a simplified model, so your own launches can turn out differently.</p><p>Which parts wear, and how, is based on guides from <a href="https://beybase.com/beyblade-x-buyers-guide-best-combos/">BeyBase</a> and <a href="https://monkeemods.com/blog/beyblade-x-wear-checks">MonkeeMods</a>. Nobody publishes exact wear figures, so the battle counts and percentages are estimates, and so is the wear on the bit's gear teeth. Your own wear depends on how hard you launch and what you hit.</p><p>CX blades are scored without their separate assist blade. Low Point's stats are estimated from Point. This is an unofficial fan tool.</p></div></footer>
 <script>{
 // ---- data: name|other names|code|type|atk/def/sta|grams|spin|out-of-box build|tournament build
 const BLADES=`Aero Pegasus||UX-00|A|60/25/30|38.7|R|3-70A|1-60R
@@ -227,6 +233,14 @@ const MOVE={f:'It has a flat tip, so it grips the floor and runs wide, fast laps
 const EXTRA={'Dran Dagger':'Its six blades land lots of quick hits in a row.','Dran Sword':'Its three upward-slanting contact points try to lift the other Bey.','Glory Valkyrie':'Its spring-loaded blades snap back on contact, which adds recoil to each hit.','Heavens Ring':'Its round 12-blade frame spreads impacts out.','Wizard Rod':'It is wide with its weight near the rim, which helps it keep spinning.','Leon Crest':'It is thick and wide, so it acts like a wall.','Bullet Griffon':'Sources list its weight as either 38.5 g or 60.6 g. This page uses 60.6 g, which includes its built-in ratchet.','Sieg Superion':'It is designed so that your launch decides whether it charges in or plays safe.'};
 const launchOf=c=>'fes'.includes(c.bit.g)&&!c.bit.solo?'bank':'flat';
 const moving=c=>launchOf(c)=='bank';
+// Wear: u runs from 0 (new) towards 1. The size of each loss is an estimate.
+function wear(c,n){const u=1-Math.exp(-n/250),sharp=c.b.t==='A'?.2:c.b.t==='B'?.15:.1,tip=c.bit.k==='RA'?.45:.28,o={a:c.a,d:c.d,s:c.s,dash:c.dash,burst:c.burst};
+ c.a*=1-sharp*u;c.d*=1-.08*u;c.s*=1-.18*u;c.dash*=1-tip*u;c.burst*=1-.45*u;c.new=o;c.n=n;c.u=u;return c}
+const wearLevel=n=>n<30?'Like new. No real difference yet.':n<120?'Lightly used. Small losses you may not notice.':n<280?'Well used. Dashes are weaker and it bursts more easily.':'Worn out. Time for a new bit, and probably a new ratchet.';
+function wearParts(c){const rub=c.bit.k==='RA',m='fes'.includes(c.bit.g);return[
+ ['Bit: '+c.bit.n,(rub?'Its rubber tip rubs away on the floor, faster than plastic does.':m?'Its tip scrapes the floor as it runs around, so the edges round off and it grips less evenly.':'Its narrow tip slowly flattens, so more of it touches the floor and it loses spin sooner.')+(c.new.dash>=20?' The gear teeth that catch the rail get rounder too, so dashes are weaker.':' It hardly uses the rail, so its gear teeth wear less.')],
+ c.r?['Ratchet: '+c.r.k,'The plastic ridges that lock onto the blade get smoother each time it is hit, bursts or is taken apart. The click gets softer, and it bursts more easily.']:['Lock','This build has no separate ratchet, but the plastic where the parts lock together still wears. As it loosens, it bursts more easily.'],
+ ['Blade: '+c.b.n,(c.b.t==='A'||c.b.t==='B'?'Its contact points get dented and smoothed, so hits slide off more and push less.':'Its edge picks up dents. That matters less here, because it does not rely on sharp hits.')+' Metal lasts much longer than plastic, so the blade is usually the last part to replace.']]}
 function words(c){const g=c.bit.g,mv=moving(c),h=c.r?c.r.k.slice(2):null,left=c.spin=='L';
  const hit=lvl(c.a,[115,95,70,45],['huge','hard','medium','light','very light']);
  const verdict=mv?(c.a>=95?'Go for the knockout early. Use the rail to build speed and try to end it in the first few seconds.':c.b.t=='S'||c.b.t=='D'?'A steady blade on a fast tip. Use one early dash to surprise them, then outlast them.':'A flexible build. Threaten with a dash first, then settle in if it goes long.'):(c.s>=c.d?'Hold the middle and outlast them. Let the other Bey burn its spin while yours keeps going.':'Take the middle and absorb the hits. Win once the attacker has tired itself out.');
@@ -238,7 +252,7 @@ function words(c){const g=c.bit.g,mv=moving(c),h=c.r?c.r.k.slice(2):null,left=c.
  ['Hitting power',hit[0].toUpperCase()+hit.slice(1),c.a/145,lvl(c.a,[115,95,70,45],['Direct hits can throw a Bey into a pocket, especially straight after a dash.','It hits hard enough to knock out most Beys if it connects with speed.','It can shove opponents around, but it needs a dash or a good angle to knock them out.','Its hits mostly nudge. It rarely knocks anyone out.','It is not trying to hit. Contact is something it survives.'])+' '+(EXTRA[c.b.n]||'')],
  ['Taking hits',lvl(c.d,[105,75,50],['Excellent','Solid','Fair','Weak']),c.d/135,`${lvl(c.d,[105,75,50],['It can take repeated heavy hits.','It handles normal hits well.','It can take a few hits, but a full dash hit is dangerous.','It gets thrown easily, so it needs to hit first.'])} At about ${c.w.toFixed(0)} g it is ${lvl(c.w,[47,43],['heavy, which makes it harder to push out.','a middling weight.','light, so big hits move it further.'])}`],
  ['Staying power',lvl(c.s,[95,70,45],['Excellent','Good','Fair','Short']),c.s/130,lvl(c.s,[95,70,45],['It should outlast nearly everything except another top stamina build.','It outlasts attackers and can trade with balance types.','It lasts long enough to finish off a tired attacker, not much more.','It burns out fast. Long battles are bad news.'])],
- ['Burst resistance',c.burst>50?'High':'Low',c.burst/80,(c.burst>50?'The bit locks in tightly, so it is unlikely to burst.':'The bit locks in loosely, so several hard hits can burst it. Check that it is fully clicked in before each round.')+(h?` The ${c.r.k} ratchet sits ${+h<=60?'low, which helps it get under other Beys and stay stable':+h<=70?'at a middle height':'high, which leaves it open to low attackers'}.`:'')]];
+ ['Burst resistance',c.burst>65?'High':c.new.burst>50?'Medium':'Low',c.burst/80,(c.burst<=65&&c.new.burst>50?'The lock was tight when new, but wear has loosened it, so hard hits can now burst it.':c.burst>50?'The bit locks in tightly, so it is unlikely to burst.':'The bit locks in loosely, so several hard hits can burst it. Check that it is fully clicked in before each round.')+(h?` The ${c.r.k} ratchet sits ${+h<=60?'low, which helps it get under other Beys and stay stable':+h<=70?'at a middle height':'high, which leaves it open to low attackers'}.`:'')]];
  const vs=[['Attack types',mv?'Risky for both. Whoever lands the first dash hit usually wins, so launch slightly later and catch them crossing the middle.':c.d>=85?'A good matchup. Hold the middle, survive the opening rush and let them run out of spin.':'Dangerous at the start. Launch dead level and get past the first few hits.'],
  ['Defense types',mv?(c.a>=100?'Hit them early and at an angle. One big dash hit is better than many small ones.':'Hard to move. Do not waste spin on weak hits.'):c.s>=90?'Good for you. They usually run out of spin first.':'A slow, close battle. The cleaner launch wins.'],
  ['Stamina types',mv&&c.a>=90?'Your best target. Knock them out before they settle, because you will lose a long battle.':c.s>=100?'Nearly even. A smooth, level, full-power launch decides it.':'Tough. They will outlast you, so you need to knock them off balance.'],
@@ -248,6 +262,7 @@ function words(c){const g=c.bit.g,mv=moving(c),h=c.r?c.r.k.slice(2):null,left=c.
  const lose=mv?(c.a>=95?' It loses by missing: it can fly into a pocket by itself, or run out of spin.':' It loses when it neither knocks them out nor outlasts them.'):c.burst<50?' It loses to a big early hit, either by bursting or being knocked out.':' It loses to longer-spinning Beys.';
  return{verdict,plan,rows,vs,wl:win+lose}}
 let cur,S=null,speed=1,last=0,raf=0;
+let used={};try{used=JSON.parse(localStorage.beyWear||'{}')||{}}catch{}
 const opt=(v,t)=>`<option value="${v}">${t}</option>`;
 $('rs').innerHTML=Object.keys(RATCHETS).map(k=>opt(k,k)).join('');
 $('bs').innerHTML=Object.values(BITS).map(b=>opt(b.k,`${b.n} (${b.k})`)).join('');
@@ -256,19 +271,22 @@ const PRE=['Dran Sword 3-60F','Wizard Rod 1-60H','Shark Scale 1-70LR','Cobalt Dr
 const ask=n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>go(n);return b};
 PRE.forEach(n=>$('pre').append(ask(n)));
 const suggest=c=>{const m=c.b.meta;if(m&&m!==c.part)return{p:m,w:'the most common tournament build for this blade right now'};if(m)return{p:c.b.stock!==c.part&&c.b.stock,w:'the out-of-box build. You already have the common tournament build loaded, so this is only for comparison'};const p={A:'3-60LR',D:'9-60FB',S:'9-60FB',B:'9-60K'}[c.b.t];return p===c.part?{p:0}:{p,w:'a suggestion based on the blade type, since there is no recorded tournament build for it here'}};
-function show(b,rk,bk,note){const c=cur=build(b,rk,bk),w=words(c);
- document.documentElement.style.setProperty('--type',TC[b.t]);$('name').textContent=c.name;
+function show(b,rk,bk,note,quiet){let c=build(b,rk,bk);const n=Math.min(500,Math.max(0,+used[c.name]||0));c=cur=wear(c,n);const w=words(c),old=[c.new.dash/45,c.new.a/145,c.new.d/135,c.new.s/130,c.new.burst/80];
+ $('ws').value=n;$('wn').textContent=n;$('wt').textContent=wearLevel(n);$('wg').innerHTML=wearParts(c).map(p=>`<div><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('');
+ document.documentElement.style.setProperty('--type',TC[b.t]);$('name').textContent=c.name.replace('-','\u2011');
  $('sub').textContent=`${TN[b.t]} type, ${b.spin=='L'?'left':'right'} spin${b.al.length?`. Also sold as ${b.al[0]}`:''}`;$('verdict').textContent=w.verdict;
  $('rs').value=c.r?c.r.k:rk;$('rs').disabled=!c.r;$('bs').value=bk;$('msg').textContent=note||'';
  $('ol').innerHTML=w.plan.map(p=>`<li><h3>${p[0]}</h3><p>${p[1]}</p></li>`).join('');
- $('rows').innerHTML=w.rows.map(r=>`<div class="row"><div><h3>${r[0]}</h3><b>${r[1]}</b><div class="bar"><i style="width:${Math.min(100,r[2]*100)}%"></i></div></div><p>${r[3]}</p></div>`).join('');
+ $('rows').innerHTML=w.rows.map((r,i)=>`<div class="row"><div><h3>${r[0]}</h3><b>${r[1]}</b><div class="bar"><i style="width:${Math.min(100,r[2]*100)}%"></i>${n?`<s style="left:calc(${Math.min(100,old[i]*100)}% - 3px)"></s>`:''}</div>${n?`<p class="lost">About ${Math.round((1-r[2]/old[i])*100)}% weaker than new</p>`:''}</div><p>${r[3]}</p></div>`).join('');
  $('vs').innerHTML=w.vs.map(r=>`<div class="row"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');$('wl').textContent=w.wl;
  const s=suggest(c);$('mt').textContent=s.p?`${b.n} ${s.p}: ${s.w}.`:'You already have a good build loaded for this blade.';$('mb').hidden=!s.p;$('mb').onclick=()=>go(b.n+' '+s.p);
- $('ls').value=launchOf(c);try{localStorage.bey=c.name}catch{}try{history.replaceState(null,'','#'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));}catch{}launch(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
+ if(quiet)return;$('ls').value=launchOf(c);try{localStorage.bey=c.name}catch{}try{history.replaceState(null,'','#'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));}catch{}launch(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 function go(q){const x=read(q);$('q').value=q;if(!x.err)return show(x.b,x.rk,x.bk,x.note);
  const m=$('msg');m.textContent=x.err=='empty'?'Type a name first.':x.err=='nostats'?`${x.n} is real, but I don't have its full stats yet.`:x.near.length?'Which one do you mean? ':"I don't know that name. Check the spelling, or pick one from the list.";if(x.near)x.near.forEach(n=>m.append(ask(n)))}
 $('f').onsubmit=e=>{e.preventDefault();go($('q').value)};
 $('rs').onchange=$('bs').onchange=()=>show(cur.b,$('rs').value,$('bs').value);
+$('ws').oninput=()=>{used[cur.name]=+$('ws').value;show(cur.b,$('rs').value,$('bs').value,'',true)};
+$('ws').onchange=()=>{try{localStorage.beyWear=JSON.stringify(used)}catch{}launch(true)};
 // ---- one-Bey test stadium, in centimetres and seconds
 const R=18.2,TAU=Math.PI*2,GRIP={f:1,s:.6,e:.72,h:.3,b:.15,n:.1},cv=$('cv'),g=cv.getContext('2d');
 const off=a=>Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)));
