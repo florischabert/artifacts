@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bey X strategy lab</title>
+<meta name="claude:search" content="A Beyblade X strategy tool. Type the name of a Beyblade X top, such as Dran Sword 3-60F, and read how to launch it, how it dashes, how hard it hits and what it beats. A test stadium spins that one top so you can watch its movement. The page takes the colour of the top's type.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#15161a,#f1f1ee);--soft:light-dark(#55575f,#b3b5bb);--line:light-dark(#d9dade,#36383f);--type:#1b56d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:32px}h3{font-size:22px}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button,input,select{font:600 16px Saira,system-ui,sans-serif;min-height:44px;border-radius:8px}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--type);color:#fff}
+#f{display:flex;gap:8px;max-width:620px}#q{flex:1;border:0;padding:0 14px;background:#fff;color:#15161a}#q::placeholder{color:#666}
+#f button{border:0;background:#15161a;color:#fff;padding:0 18px}
+#pre{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}#pre button,#msg button{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0}
+#msg{min-height:1.5em;margin-top:4px}#msg button{margin-right:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:16px}
+#name{font-size:clamp(40px,6vw,52px)}#sub{font-weight:600;margin:8px 0 14px}#verdict{font-size:18px}
+#parts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}label{font-weight:600;font-size:14px;display:block}
+select{width:100%;border:1px solid #fff;background:#fff;color:#15161a;padding:0 10px}
+#cv{width:100%;aspect-ratio:1/1.04;display:block;touch-action:manipulation}
+#ctl{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}#ctl button{border:0;padding:0 16px;background:#fff;color:#15161a}#ctl #go{background:#15161a;color:#fff}
+#log{font-size:15px;margin-top:8px;min-height:3.1em}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="top" class="band"><div class="in">
+<form id="f"><input id="q" list="dl" autocomplete="off" aria-label="Beyblade X name" placeholder="Beyblade X name, like Dran Sword 3-60F"><datalist id="dl"></datalist><button>Get strategy</button></form>
+<div id="pre"></div><div id="msg" role="status"></div>
+<div class="hero"><div><h1 id="name"></h1><p id="sub"></p><p id="verdict"></p>
+<div id="parts"><div><label for="rs">Ratchet</label><select id="rs"></select></div><div><label for="bs">Bit</label><select id="bs"></select></div></div></div>
+<div><canvas id="cv" role="img" aria-label="Test stadium seen from above with one spinning top"></canvas>
+<div id="ctl"><div><label for="ls">Test launch</label><select id="ls"><option value="flat">Flat, near the middle</option><option value="bank">Tilted, towards the rail</option><option value="rush">Hard, straight across</option></select></div><button id="go">Launch</button><button id="sp" aria-pressed="false">Speed 1x</button></div>
+<p id="log" role="status"></p></div></div></div></section>
+<style>
+#plan ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}#plan li p{margin-top:6px}
+#stad{border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 32px;padding:18px 0;border-bottom:1px solid var(--line)}.row b{display:block;font-weight:600}
+.bar{height:10px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;background:var(--type)}
+#up{background:var(--type);color:#fff}#up .g{display:grid;grid-template-columns:1fr 1fr;gap:32px}#up p{margin-top:8px}#up button{margin-top:14px;border:0;background:#fff;color:#15161a;padding:0 16px}
+footer{font-size:14px;color:var(--soft)}footer a{color:inherit}footer p+p{margin-top:8px}
+@media(max-width:760px){#plan ol,#up .g,.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="plan" class="band"><div class="in"><h2>How to play it</h2><ol id="ol"></ol></div></section>
+<section id="stad" class="band"><div class="in"><h2>How it does in the stadium</h2><div id="rows"></div></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>Against each type</h2><div id="vs"></div></div></section>
+<section id="up" class="band"><div class="in g"><div><h3>How it wins and loses</h3><p id="wl"></p></div><div><h3>Build to try next</h3><p id="mt"></p><button id="mb">Load this build</button></div></div></section>
+<footer class="band"><div class="in"><p>Part stats are the listed product values, collected from <a href="https://byybladebuilder.com/parts">BYY Blade Builder</a>, with names and some weights from <a href="https://rankly.it/en/bey">Rankly</a>. Tournament builds are from <a href="https://beywatch.gg/">Beywatch</a>, late December 2026. The advice is worked out from those numbers, and the test stadium is a simplified model, so your own launches can turn out differently.</p><p>CX blades are scored without their separate assist blade. Low Point's stats are estimated from Point. This is an unofficial fan tool.</p></div></footer>
+<script>{
+// ---- data: name|other names|code|type|atk/def/sta|grams|spin|out-of-box build|tournament build
+const BLADES=`Aero Pegasus||UX-00|A|60/25/30|38.7|R|3-70A|1-60R
+Bahamut Blitz||CX-13|A|65/20/15|40.2|R|1-50I|1-50LR
+Bear Scratch|Savage Bear|BX-37|D|25/45/30|30.3|R|5-60F|
+Black Shell|Obsidian Shell|BX-35|D|10/65/25|32.4|R|4-60D|
+Brachio Whip|Whip Brachio|CX-18|S|13/35/52|40.2|R|5-70Nr|
+Bullet Griffon|Rocket Griffon|UX-19|B|45/45/40|60.6|R|H|H
+Cerberus Flame||CX-08|S|10/30/60|37.8|R|5-80WB|
+Clock Mirage|Mirage Clock|UX-16|S|10/10/80|37.7|R|9-65B|4-55LO
+Cobalt Dragoon||BX-34|A|60/15/25|37.8|L|2-60C|5-60E
+Cobalt Drake||BX-46|A|65/30/20|38.1|R|4-60F|9-60R
+Crimson Garuda|Scarlet Garuda|BX-38|B|45/25/30|35.2|R|4-70TP|9-70K
+Croc Crunch|Croco Crunch/Bite Croc|BX-00|A|65/27/23|33.8|R|2-60Q|
+Draciel Shield|Drasiel Shield|BX-00|D|30/50/20|28.4|R|7-60D|
+Dragoon Storm||BX-00|A|55/30/15|25.2|L|4-60RA|
+Dran Brave|Courage Dran|CX-01|A|60/20/20|37.8|R|6-60V|3-60LR
+Dran Buster|Buster Dran|UX-01|A|70/20/10|36.8|R|1-60A|1-60R
+Dran Dagger|Dagger Dran|BX-20|A|50/25/25|35.2|R|4-60R|4-60R
+Dran Strike|Strike Dran|BX-49|A|58/25/17|41.2|R|4-50FF|9-60K
+Dran Sword|Sword Dran|BX-01|A|55/25/20|34.9|R|3-60F|3-60F
+Dranzer Spiral||BX-00|B|35/30/35|27.8|R|3-80T|
+Driger Slash|Draiger Slash|BX-00|B|40/35/25|28.6|R|4-80P|
+Emperor Might||CX-11|B|44/44/37|45.6|R|Op|9-60LR
+Fox Brush||CX-06|A|60/30/10|36.9|R|9-70GR|
+Ghost Circle|Circle Ghost|UX-12|S|5/40/55|26.8|R|0-80GB|
+Glory Valkyrie|Glory Valkerion|UX-20|A|85/35/25|43.3|R|LF|K
+Goat Tackle|Tackle Goat|BX-46|D|13/65/22|31.8|R|7-70T|
+Golem Rock|Rock Golem|UX-13|D|30/60/10|34.3|R|1-60UN|9-60FB
+Heavens Ring|Ring Aether|BX-50|D|10/60/30|37.4|R|0-80DS|9-60FB
+Hells Chain|Chain Incendio|BX-21|B|35/40/25|33.3|R|5-60HT|9-60B
+Hells Hammer|Hammer Incendio|UX-02|B|50/25/25|33.3|R|3-70H|3-60K
+Hells Reaper||CX-05|B|40/20/40|36.5|R|4-70K|
+Hells Scythe|Scythe Incendio|BX-02|B|30/35/35|33.7|R|4-60T|9-60B
+Hover Wyvern|Wyvern Hover|UX-00|D|13/60/27|34.9|R|2-80GN|9-60K
+Impact Drake||UX-11|A|75/25/10|39|R|9-60LR|9-60LR
+Knight Fortress||CX-14|D|25/55/20|38|R|8-70UN|
+Knight Lance|Lance Knight|BX-13|D|25/60/15|32.7|R|4-80HN|
+Knight Mail|Mail Knight|UX-10|D|10/65/35|36.5|R|3-85BS|1-60R
+Knight Shield|Helm Knight|BX-04|D|20/55/25|32.5|R|3-80N|9-60FB
+Leon Claw|Claw Leon|BX-15|B|40/40/20|31.4|R|5-60P|
+Leon Crest|Crest Leon|UX-06|D|15/70/15|34.8|R|7-60GN|
+Leon Fang||CX-00|A|50/20/30|37.6|R|4-60A|
+Lightning L-Drago||BX-00|A|55/25/20|33.4|L|1-60F|
+Mammoth Tusk|Tusk Mammoth|BX-48|B|38/40/37|32.5|R|2-80E|
+Meteor Dragoon|Meteoroid Dragoon|UX-17|A|75/15/35|39|L|3-70J|7-60L
+Mummy Curse|Curse Mummy|UX-18|D|30/60/20|37.5|R|7-55W|9-60W
+Orochi Cluster|Coil Orochi|UX-00|A|65/15/20|36.5|R||7-60K
+Pegasus Blast|Emperor Blast|CX-07|A|75/20/20|39.5|R|Tr|9-60K
+Perseus Dark||CX-03|D|20/60/20|37.5|R|6-80W|
+Phoenix Feather|Feather Phoenix|UX-12|A|50/20/30|33.4|R|2-60N|
+Phoenix Flare||CX-12|D|47/55/13|39.6|R|9-80WW|
+Phoenix Rudder|Rudder Phoenix|UX-07|S|15/40/60|34.5|R|9-70G|
+Phoenix Wing|Soar Phoenix|BX-23|A|65/30/20|38.3|R|9-60GF|3-60R
+Ptera Swing|Talon Ptera|UX-10|S|27/23/50|34.4|R|7-70B|
+Ragna Rage||CX-15|S|25/20/55|38.5|R|4-55Y|1-60R
+Rhino Horn|Horn Rhino|BX-19|D|20/50/30|32.8|R|3-80S|
+Rock Leone||BX-00|D|30/55/15|29.8|R|6-80GN|
+Samurai Calibur|Calibur Samurai|BX-45|B|40/30/30|36|R|6-70M|7-60R
+Samurai Saber|Saber Samurai|UX-09|A|65/20/25|36.4|R|2-70L|1-60H
+Samurai Steel|Steel Samurai|BX-00|B|45/42/28|31.5|R|5-70GF|
+Scorpio Spear|Spear Scorpio|UX-14|B|25/55/30|39.7|R|0-70Z|9-60FB
+Shark Edge|Keel Shark|BX-14|A|60/25/15|34.5|R|3-60LF|3-60LF
+Shark Gill|Gill Shark|CX-11|S|20/25/55|29.9|R|5-60FB|
+Shark Scale|Scale Shark|UX-15|A|70/15/15|37.6|R|4-50UF|1-70LR
+Shelter Drake||BX-39|B|25/40/35|32.5|R|7-80GP|
+Shinobi Knife|Knife Shinobi|BX-00|D|28/55/32|31|R|4-60LF|
+Shinobi Shadow|Shadow Shinobi|UX-05|D|10/70/20|28.3|R|1-80MN|
+Sieg Superion|Suppress Superion|BX-54|B|38/35/27|40|R|0-70LP|9-60K
+Silver Wolf|Sterling Wolf|UX-08|S|15/30/65|36.7|R|3-80FB|9-60FB
+Sol Eclipse||CX-09|B|47/33/20|39.9|R|5-70TK|9-60K
+Sphinx Cowl|Cowl Sphinx|BX-27|D|35/55/10|32.9|R|9-80GN|
+Storm Pegasis|Storm Pegasus|BX-00|A|55/15/30|30.8|R|3-70RA|
+Storm Spriggan|Spriggan S/Storm Spryzen|BX-00|B|30/40/30|31.1|R|2-70M|
+Tricera Press|Brace Triceratops|BX-44|D|20/65/15|36.5|R|M-85BS|
+Tyranno Beat|Beat Tyranno|BX-31|A|65/30/5|37|R|4-70Q|1-60R
+Tyranno Roar|Roar Tyranno|UX-15|A|60/28/12|36|R|1-70L|1-60R
+Unicorn Delta||CX-17|B|40/32/28|37.4|R|3-60GU|3-60K
+Unicorn Sting|Sting Unicorn|BX-26|B|35/35/30|34|R|5-60GP|5-60O
+Valkyrie Volt||CX-00|A|69/29/27|41.4|R|4-70V|
+Victory Valkyrie|Victory Valtryek|BX-00|A|55/20/25|33.4|R|2-60RA|
+Viper Tail|Tail Viper|BX-16|S|30/20/50|34.6|R|5-80O|
+Weiss Tiger|Pearl Tiger|BX-33|B|45/30/25|34.6|R|3-60U|6-60K
+Whale Wave|Tide Whale|BX-36|B|45/35/20|38.3|R|5-80E|1-60LR
+Wizard Arc||CX-02|S|20/20/60|35.5|R|4-55LO|
+Wizard Arrow|Arrow Wizard|BX-03|S|15/30/55|31.8|R|4-80B|4-60B
+Wizard Rod|Wand Wizard|UX-03|S|15/25/60|35.3|R|5-70DB|1-60H
+Wolf Hunt||CX-10|S|25/30/55|38.8|R|0-60DB|
+Wyvern Gale|Gale Wyvern|BX-24|S|10/40/50|31.8|R|5-80GB|
+Xeno Xcalibur|Xeno Xcalius|BX-00|A|65/25/10|31|R|3-60GF|`.split('\n').map(l=>{const[n,al,code,t,s,w,spin,stock,meta]=l.split('|');const[a,d,st]=s.split('/').map(Number);return{n,al:al?al.split('/'):[],code,t,a,d,s:st,w:+w,spin,stock,meta,ir:/^(Bullet Griffon|Glory Valkyrie)$/.test(n)}});
+const RATCHETS=Object.fromEntries(`0-60 3/14/13 6.8,0-70 3/13/14 7,0-80 3/12/15 7.6,1-50 18/9/3 5.6,1-60 17/9/4 6,1-70 17/6/7 6.1,1-80 17/7/6 6.7,2-60 16/8/6 6.2,2-70 10/12/8 6.3,2-80 10/11/9 6.9,3-60 15/9/6 6.3,3-70 15/8/7 6.4,3-80 15/7/8 6.9,3-85 5/15/10 4.8,4-50 12/13/5 5.8,4-55 7/11/12 4.8,4-60 11/13/6 6.3,4-70 11/12/7 6.4,4-80 11/11/8 6.9,5-60 12/9/9 6.6,5-70 12/8/10 6.7,5-80 12/8/10 7.2,M-85 8/19/13 10.7,6-60 14/8/8 6.2,6-70 14/7/9 6.4,6-80 14/6/10 6.9,7-55 6/14/10 5.3,7-60 8/14/8 7.1,7-70 8/12/10 7.2,7-80 7/14/9 7.8,8-70 8/10/12 7.7,9-60 13/10/7 6.2,9-65 13/10/7 4.5,9-70 13/10/7 6.3,9-80 13/10/7 6.9`.split(',').map(x=>{const[k,s,w]=x.split(' '),[a,d,st]=s.split('/').map(Number);return[k,{k,a,d,s:st,w:+w}]}));
+// code|name|shape|atk/def/sta/dash/burst|grams    shape: f flat, s semi-flat, b ball, n point/needle, h hexa, e elevate
+const BITS=Object.fromEntries(`A|Accel|f|40/10/10/40/80|2.6
+B|Ball|b|15/25/50/10/30|2.1
+BS|Bound Spike|n|5/60/30/5/30|2.1
+C|Cyclone|f|40/5/10/45/80|2.1
+DB|Disk Ball|b|15/20/55/10/30|3.1
+DS|Disk Spike|n|5/55/40/10/20|3.1
+D|Dot|n|10/55/25/10/30|2
+E|Elevate|e|30/15/20/35/30|3.2
+F|Flat|f|40/15/10/35/80|2.2
+FB|Free Ball|b|10/25/60/5/30|1.9
+FF|Free Flat|f|55/5/5/35/80|2.1
+GB|Gear Ball|b|10/15/45/30/30|2.1
+GF|Gear Flat|f|50/5/5/40/80|2.3
+GN|Gear Needle|n|20/40/10/30/30|2
+GP|Gear Point|s|30/25/15/30/80|2.3
+GR|Gear Rush|f|45/10/10/35/80|2.1
+GU|Gear Unite|s|30/20/20/30/80|2.3
+G|Glide|b|20/10/55/15/30|2.6
+H|Hexa|h|30/35/20/15/30|2.6
+HN|High Needle|n|15/55/20/10/30|2.2
+HT|High Taper|s|30/25/20/25/80|2.2
+I|Ignition|f|50/15/5/30/80|2.4
+J|Jolt|f|35/10/15/40/80|2.6
+K|Kick|s|35/25/15/25/80|2.2
+L|Level|f|40/5/15/40/80|2.6
+LF|Low Flat|f|45/5/10/40/80|2.1
+LO|Low Orb|b|5/25/55/15/30|1.9
+LP|Low Point|s|25/25/25/25/80|2.1
+LR|Low Rush|f|45/5/15/35/80|2
+M|Merge|s|50/20/10/10/30|3.4
+MN|Metal Needle|n|8/57/30/5/30|2.8
+Nr|Narrow|b|5/20/62/5/30|2.2
+N|Needle|n|10/50/30/10/30|2
+Op|Operate|s|20/50/50/10/30|14.1
+O|Orb|b|10/30/50/10/30|2
+P|Point|s|25/25/25/25/80|2.2
+Q|Quake|f|55/15/5/25/80|2.2
+RA|Rubber Accel|f|60/17/3/20/80|3.1
+R|Rush|f|40/10/20/30/80|2.1
+S|Spike|n|10/45/35/10/30|2
+T|Taper|s|35/20/20/25/80|2.2
+TK|Trans Kick|s|35/30/20/15/80|2.3
+TP|Trans Point|s|35/25/25/15/80|2.2
+Tr|Turbo|s|30/30/60/10/30|13.5
+UF|Under Flat|f|55/5/5/35/80|2.1
+UN|Under Needle|n|10/60/20/10/30|1.9
+U|Unite|s|25/25/30/20/80|2.1
+V|Vortex|f|45/10/5/40/80|2.1
+WB|Wall Ball|b|15/30/45/10/30|2.4
+WW|Wall Wedge|n|5/60/25/10/30|2.4
+W|Wedge|n|5/55/30/10/30|1.9
+Y|Yielding|b|8/25/58/8/30|4.2
+Z|Zap|f|30/20/15/35/80|2.5`.split('\n').map(l=>{const[k,n,g,s,w]=l.split('|'),[a,d,st,dash,burst]=s.split('/').map(Number);return[k,{k,n,g,a,d,s:st,dash,burst,w:+w,solo:k=='Tr'||k=='Op'}]}));
+const NOSTATS=['Hells Nether','Nether Incendio','Luster Dragoon','Valor Bison','Bison Valor','Vanish Lucifer','Yell Kong'];
+// ---- name reading
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
+const KEYS=BLADES.flatMap(b=>[b.n,...b.al].map(n=>[norm(n),b])).sort((x,y)=>y[0].length-x[0].length);
+const bitKeys=Object.values(BITS).flatMap(b=>[[norm(b.n),b.k],[norm(b.k),b.k]]);
+const findBit=t=>(bitKeys.find(x=>x[0]===t)||[])[1];
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function build(b,rk,bk){const bit=BITS[bk],r=b.ir||bit.solo?null:RATCHETS[rk]||RATCHETS['3-60'];
+ const x={b,r,bit,a:b.a+bit.a+(r?r.a:0),d:b.d+bit.d+(r?r.d:0),s:b.s+bit.s+(r?r.s:0),w:b.w+bit.w+(r?r.w:0),dash:bit.dash,burst:bit.burst,spin:b.spin};
+ x.part=(r?r.k:'')+bit.k;x.name=b.n+' '+x.part;return x}
+function splitPart(p){const m=/^(m|\d)(\d\d)/.exec(p);return m?[m[1].toUpperCase()+'-'+m[2],p.slice(3)]:[null,p]}
+function read(q){const t=norm(q);if(!t)return{err:'empty'};
+ let b=null,rest='',note='';
+ const code=/^(bx|ux|cx)(\d\d)$/.exec(t);
+ if(code)b=BLADES.find(x=>x.code===code[1].toUpperCase()+'-'+code[2]&&code[2]!=='00');
+ if(!b){const h=KEYS.find(k=>t.includes(k[0]));if(h){b=h[1];rest=t.slice(t.indexOf(h[0])+h[0].length)}}
+ const ns=NOSTATS.find(n=>t.includes(norm(n)));if(!b&&ns)return{err:'nostats',n:ns};
+ if(!b){const head=t.replace(/(m|\d)\d\d[a-z]*$/,'');const near=KEYS.map(k=>[Math.min(lev(head,k[0]),k[0].startsWith(head)&&head.length>2?1:99,k[0].includes(head)&&head.length>2?1.5:99),k[1]]).sort((x,y)=>x[0]-y[0]);
+  if(near[0][0]<=2&&head.length>5&&near[0][0]>=1&&Number.isInteger(near[0][0])&&!near[0][1].n.toLowerCase().replace(/ /g,'').startsWith(head)){b=near[0][1];rest=t.slice(head.length);note='Read as '+b.n+'.'}
+  else return{err:'unknown',near:[...new Set(near.filter(x=>x[0]<6).map(x=>x[1].n))].slice(0,4)}}
+ rest=rest.replace(/^v(ersion)?20?$/,'');
+ const def=splitPart(norm(b.stock||b.meta));let[rk,bk]=[def[0],findBit(def[1])];
+ if(rest){const m=/(m|\d)\d\d/.exec(rest);let bs=rest;if(m){const k=splitPart(rest.slice(m.index))[0];if(RATCHETS[k])rk=k;else note+=` ${k} isn't a ratchet I know, so I used ${rk||'3-60'}.`;bs=rest.slice(m.index+3)}
+  let f=findBit(bs);if(!f&&!m)for(let i=1;i<3&&!f;i++)f=findBit(bs.slice(i));
+  if(f)bk=f;else if(bs)note+=` Couldn't read the bit “${bs}”, so I used ${BITS[bk].n}.`}
+ else note+=b.stock?' No parts given, so this is the out-of-box build.':' No parts given, so this is a common tournament build.';
+ return{b,rk:rk||'3-60',bk,note:note.trim()}}
+const $=i=>document.getElementById(i),TN={A:'Attack',D:'Defense',S:'Stamina',B:'Balance'},TC={A:'#1b56d6',D:'#0f7a43',S:'#b34e00',B:'#c21f3a'};
+const lvl=(v,c,w)=>w[c.findIndex(x=>v>=x)]??w[w.length-1];
+const MOVE={f:'It has a flat tip, so it grips the floor and runs wide, fast laps instead of sitting still.',s:'It has a semi-flat tip. Launched flat it holds a medium circle, and launched tilted it runs out to the rail.',b:'It has a rounded tip, so it settles in the middle quickly and wastes very little spin.',n:'It has a pointed or narrow tip, so it plants itself near the middle and barely wanders.',h:'It has a cone-shaped tip with flat sides. It mostly holds the middle, but it can catch the rail if you tilt the launch.',e:'It has a small raised tip inside a wide disk. It circles calmly, then can suddenly speed up and dash.'};
+const EXTRA={'Dran Dagger':'Its six blades land lots of quick hits in a row.','Dran Sword':'Its three upward-slanting contact points try to lift the other Bey.','Glory Valkyrie':'Its spring-loaded blades snap back on contact, which adds recoil to each hit.','Heavens Ring':'Its round 12-blade frame spreads impacts out.','Wizard Rod':'It is wide with its weight near the rim, which helps it keep spinning.','Leon Crest':'It is thick and wide, so it acts like a wall.','Bullet Griffon':'Sources list its weight as either 38.5 g or 60.6 g. This page uses 60.6 g, which includes its built-in ratchet.','Sieg Superion':'It is designed so that your launch decides whether it charges in or plays safe.'};
+const launchOf=c=>'fes'.includes(c.bit.g)&&!c.bit.solo?'bank':'flat';
+const moving=c=>launchOf(c)=='bank';
+function words(c){const g=c.bit.g,mv=moving(c),h=c.r?c.r.k.slice(2):null,left=c.spin=='L';
+ const hit=lvl(c.a,[115,95,70,45],['huge','hard','medium','light','very light']);
+ const verdict=mv?(c.a>=95?'Go for the knockout early. Use the rail to build speed and try to end it in the first few seconds.':c.b.t=='S'||c.b.t=='D'?'A steady blade on a fast tip. Use one early dash to surprise them, then outlast them.':'A flexible build. Threaten with a dash first, then settle in if it goes long.'):(c.s>=c.d?'Hold the middle and outlast them. Let the other Bey burn its spin while yours keeps going.':'Take the middle and absorb the hits. Win once the attacker has tired itself out.');
+ const plan=[['Launch',mv?`Tilt the launcher slightly and aim just inside the rail, travelling ${left?'clockwise':'counter-clockwise'}. Pull hard, but smoothly: too much tilt can send it straight out.`:'Hold the launcher level and low over the middle. Pull straight and strong so it lands without wobbling.'],
+ ['First seconds',mv?(c.dash>=30?'Let it catch the rail and dash. The best hit comes right as it leaves the rail and cuts across the middle.':'It may only dash once or twice, so make the first pass count.'):'Get to the middle first. If the other Bey is an attacker, expect its hardest hits now, so a clean launch matters most.'],
+ ['If it goes long',mv?(c.s>=70?'It still has decent spin left, so a long battle is not lost.':'It slows down and loses most of its hitting power. Next round, launch harder or aim more directly.'):(c.s>=80?'This is where you want to be. Stay level and let it win on spin.':'It should outlast attackers, but a true stamina Bey will probably spin longer.')]];
+ const rows=[
+ ['Extreme dash',lvl(c.dash,[35,25,15,10],['Very strong','Good','Occasional','Rare','Almost never']),c.dash/45,lvl(c.dash,[35,25,15,10],['It should catch the rail easily and shoot off at top speed, often more than once.','It can dash well, but it needs a tilted launch to reach the rail.','It can dash if it gets pushed or launched onto the rail, but do not plan around it.','It usually stays away from the rail. A dash here is mostly an accident.','This tip is not made for dashing.'])+' '+MOVE[g]],
+ ['Hitting power',hit[0].toUpperCase()+hit.slice(1),c.a/145,lvl(c.a,[115,95,70,45],['Direct hits can throw a Bey into a pocket, especially straight after a dash.','It hits hard enough to knock out most Beys if it connects with speed.','It can shove opponents around, but it needs a dash or a good angle to knock them out.','Its hits mostly nudge. It rarely knocks anyone out.','It is not trying to hit. Contact is something it survives.'])+' '+(EXTRA[c.b.n]||'')],
+ ['Taking hits',lvl(c.d,[105,75,50],['Excellent','Solid','Fair','Weak']),c.d/135,`${lvl(c.d,[105,75,50],['It can take repeated heavy hits.','It handles normal hits well.','It can take a few hits, but a full dash hit is dangerous.','It gets thrown easily, so it needs to hit first.'])} At about ${c.w.toFixed(0)} g it is ${lvl(c.w,[47,43],['heavy, which makes it harder to push out.','a middling weight.','light, so big hits move it further.'])}`],
+ ['Staying power',lvl(c.s,[95,70,45],['Excellent','Good','Fair','Short']),c.s/130,lvl(c.s,[95,70,45],['It should outlast nearly everything except another top stamina build.','It outlasts attackers and can trade with balance types.','It lasts long enough to finish off a tired attacker, not much more.','It burns out fast. Long battles are bad news.'])],
+ ['Burst resistance',c.burst>50?'High':'Low',c.burst/80,(c.burst>50?'The bit locks in tightly, so it is unlikely to burst.':'The bit locks in loosely, so several hard hits can burst it. Check that it is fully clicked in before each round.')+(h?` The ${c.r.k} ratchet sits ${+h<=60?'low, which helps it get under other Beys and stay stable':+h<=70?'at a middle height':'high, which leaves it open to low attackers'}.`:'')]];
+ const vs=[['Attack types',mv?'Risky for both. Whoever lands the first dash hit usually wins, so launch slightly later and catch them crossing the middle.':c.d>=85?'A good matchup. Hold the middle, survive the opening rush and let them run out of spin.':'Dangerous at the start. Launch dead level and get past the first few hits.'],
+ ['Defense types',mv?(c.a>=100?'Hit them early and at an angle. One big dash hit is better than many small ones.':'Hard to move. Do not waste spin on weak hits.'):c.s>=90?'Good for you. They usually run out of spin first.':'A slow, close battle. The cleaner launch wins.'],
+ ['Stamina types',mv&&c.a>=90?'Your best target. Knock them out before they settle, because you will lose a long battle.':c.s>=100?'Nearly even. A smooth, level, full-power launch decides it.':'Tough. They will outlast you, so you need to knock them off balance.'],
+ ['Balance types',mv?'Watch their tip. If they sit in the middle, attack. If they run the rail, let them come to you.':'Stay in the middle and make them come to you.'],
+ [left?'Right-spin Beys':'Left-spin Beys',left?'You spin the opposite way to most Beys. Contact evens out the spin between you, so you can steal spin and drag out a battle you were losing.':'They spin the opposite way to you and can steal your spin on contact. Finish it early if you can hit, and avoid rubbing against them if you cannot.']];
+ const win=mv?(c.a>=95?'Mostly by Xtreme Finish (3 points) or Over Finish (2 points), by knocking the other Bey into a pocket.':'By a mix of knockouts (2 or 3 points) and spin finishes (1 point).'):'Mostly by Spin Finish (1 point), so you need to win more rounds than a knockout Bey does.';
+ const lose=mv?(c.a>=95?' It loses by missing: it can fly into a pocket by itself, or run out of spin.':' It loses when it neither knocks them out nor outlasts them.'):c.burst<50?' It loses to a big early hit, either by bursting or being knocked out.':' It loses to longer-spinning Beys.';
+ return{verdict,plan,rows,vs,wl:win+lose}}
+let cur,S=null,speed=1,last=0,raf=0;
+const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+$('rs').innerHTML=Object.keys(RATCHETS).map(k=>opt(k,k)).join('');
+$('bs').innerHTML=Object.values(BITS).map(b=>opt(b.k,`${b.n} (${b.k})`)).join('');
+$('dl').innerHTML=BLADES.flatMap(b=>[b.n+(b.stock?' '+b.stock:''),...b.al]).map(n=>`<option value="${n}">`).join('');
+const PRE=['Dran Sword 3-60F','Wizard Rod 1-60H','Shark Scale 1-70LR','Cobalt Dragoon 5-60E','Sieg Superion'];
+const ask=n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>go(n);return b};
+PRE.forEach(n=>$('pre').append(ask(n)));
+const suggest=c=>{const m=c.b.meta;if(m&&m!==c.part)return{p:m,w:'the most common tournament build for this blade right now'};if(m)return{p:c.b.stock!==c.part&&c.b.stock,w:'the out-of-box build. You already have the common tournament build loaded, so this is only for comparison'};const p={A:'3-60LR',D:'9-60FB',S:'9-60FB',B:'9-60K'}[c.b.t];return p===c.part?{p:0}:{p,w:'a suggestion based on the blade type, since there is no recorded tournament build for it here'}};
+function show(b,rk,bk,note){const c=cur=build(b,rk,bk),w=words(c);
+ document.documentElement.style.setProperty('--type',TC[b.t]);$('name').textContent=c.name;
+ $('sub').textContent=`${TN[b.t]} type, ${b.spin=='L'?'left':'right'} spin${b.al.length?`. Also sold as ${b.al[0]}`:''}`;$('verdict').textContent=w.verdict;
+ $('rs').value=c.r?c.r.k:rk;$('rs').disabled=!c.r;$('bs').value=bk;$('msg').textContent=note||'';
+ $('ol').innerHTML=w.plan.map(p=>`<li><h3>${p[0]}</h3><p>${p[1]}</p></li>`).join('');
+ $('rows').innerHTML=w.rows.map(r=>`<div class="row"><div><h3>${r[0]}</h3><b>${r[1]}</b><div class="bar"><i style="width:${Math.min(100,r[2]*100)}%"></i></div></div><p>${r[3]}</p></div>`).join('');
+ $('vs').innerHTML=w.vs.map(r=>`<div class="row"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');$('wl').textContent=w.wl;
+ const s=suggest(c);$('mt').textContent=s.p?`${b.n} ${s.p}: ${s.w}.`:'You already have a good build loaded for this blade.';$('mb').hidden=!s.p;$('mb').onclick=()=>go(b.n+' '+s.p);
+ $('ls').value=launchOf(c);try{localStorage.bey=c.name}catch{}try{history.replaceState(null,'','#'+c.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));}catch{}launch(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
+function go(q){const x=read(q);$('q').value=q;if(!x.err)return show(x.b,x.rk,x.bk,x.note);
+ const m=$('msg');m.textContent=x.err=='empty'?'Type a name first.':x.err=='nostats'?`${x.n} is real, but I don't have its full stats yet.`:x.near.length?'Which one do you mean? ':"I don't know that name. Check the spelling, or pick one from the list.";if(x.near)x.near.forEach(n=>m.append(ask(n)))}
+$('f').onsubmit=e=>{e.preventDefault();go($('q').value)};
+$('rs').onchange=$('bs').onchange=()=>show(cur.b,$('rs').value,$('bs').value);
+// ---- one-Bey test stadium, in centimetres and seconds
+const R=18.2,TAU=Math.PI*2,GRIP={f:1,s:.6,e:.72,h:.3,b:.15,n:.1},cv=$('cv'),g=cv.getContext('2d');
+const off=a=>Math.abs(Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2)));
+const pocket=a=>{const x=off(a);return x<.36?'Xtreme Zone':x>.52&&x<.86?'Over Zone':null},onRail=a=>off(a)>.95;
+function start(c,L){const gr=GRIP[c.bit.g],dir=c.spin=='L'?1:-1,r={flat:3,bank:13,rush:13}[L],v={flat:8,bank:78+30*gr,rush:100}[L];
+ const s={c,g:gr,dir,x:-r,y:0,vx:0,vy:0,w:1,dash:0,cd:.08,n:0,top:0,t:0,rot:0,T:15+c.s*.27-gr*3,trail:[],end:null};
+ if(L=='rush'){s.vx=v;s.vy=(Math.random()-.5)*50}else s.vy=-dir*v;return s}
+function step(s,dt){if(s.end)return;s.t+=dt;s.w-=dt/s.T;s.cd-=dt;s.rot+=s.dir*(6+s.w*26)*dt;
+ let r=Math.hypot(s.x,s.y)||.01,th=Math.atan2(s.y,s.x);
+ if(s.dash>0){s.dash-=dt;const v=105+s.c.dash*1.7,a=th+s.dir*v/R*dt;s.x=Math.cos(a)*(R-1);s.y=Math.sin(a)*(R-1);let h=a+s.dir*Math.PI/2;s.top=Math.max(s.top,v);
+  if(s.dash<=0||!onRail(a)){s.dash=0;s.cd=.6+Math.random();h=Math.atan2(-s.y,-s.x)+(Math.random()-.5)*1.3+s.dir*-.35}
+  s.vx=Math.cos(h)*v*.85;s.vy=Math.sin(h)*v*.85}
+ else{const G=s.g*Math.max(0,s.w)*62,j=s.w<.18?70:0;s.vx+=(-9*s.x-1.25*s.vx-s.y/r*s.dir*G+(Math.random()-.5)*j)*dt;s.vy+=(-9*s.y-1.25*s.vy+s.x/r*s.dir*G+(Math.random()-.5)*j)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+  r=Math.hypot(s.x,s.y)||.01;th=Math.atan2(s.y,s.x);s.top=Math.max(s.top,Math.hypot(s.vx,s.vy));
+  if(r>R-4&&s.cd<=0&&onRail(th)&&(s.x*s.vy-s.y*s.vx)/r*s.dir>18&&s.w>.2&&Math.random()<s.c.dash/45*14*dt){s.dash=.22+Math.random()*.4;s.n++;s.w-=.01}
+  else if(r>R-1){const v=(s.vx*s.x+s.vy*s.y)/r,z=pocket(th);if(z&&v>88&&s.t>.4){s.end=z;return}
+   s.x*=(R-1)/r;s.y*=(R-1)/r;if(v>0){s.vx-=1.55*v*s.x/R;s.vy-=1.55*v*s.y/R}}}
+ s.trail.push([s.x,s.y,s.dash>0]);if(s.trail.length>70)s.trail.shift();if(s.w<=0){s.w=0;s.end='spin'}}
+const say=s=>{const d=s.n?`${s.n} extreme dash${s.n>1?'es':''}`:'no extreme dash',p=`${s.t.toFixed(0)} seconds, ${d}.`;
+ return s.end=='spin'?`Stopped spinning after ${p} ${s.n?'':'It stayed off the rail the whole time.'}`:s.end?`It flew into the ${s.end} by itself after ${p} Try less tilt or a flatter launch.`:s.dash>0?`Extreme dash! ${p}`:`Spinning: ${p}`};
+function draw(){const W=cv.clientWidth,H=cv.clientHeight,D=Math.min(2,devicePixelRatio||1);if(cv.width!=W*D|0){cv.width=W*D;cv.height=H*D}
+ const k=W/42;g.setTransform(D*k,0,0,D*k,D*W/2,D*k*20.8);g.clearRect(-30,-30,60,60);
+ const arc=(r,a,b,c,w)=>{g.beginPath();g.arc(0,0,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()},Q=Math.PI/2;
+ g.fillStyle='#e9ebee';g.beginPath();g.roundRect(-20.7,-20.5,41.4,43,4);g.fill();
+ g.fillStyle='#c9cdd4';g.beginPath();g.arc(0,0,R+.9,0,TAU);g.fill();g.fillStyle='#f8f9fa';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
+ g.fillStyle='#eceef1';g.beginPath();g.arc(0,0,10.5,0,TAU);g.fill();arc(10.5,0,TAU,'#d3d6dc',.35);
+ arc(R-.2,Q-.36,Q+.36,'#15161a',1.8);arc(R-.2,Q+.52,Q+.86,'#5b5f69',1.8);arc(R-.2,Q-.86,Q-.52,'#5b5f69',1.8);
+ arc(R-.3,Q+.95,Q-.95+TAU,'#16b34a',1.3);g.setLineDash([.35,.45]);arc(R-.75,Q+.95,Q-.95+TAU,'#0b7a30',.7);g.setLineDash([]);
+ g.fillStyle='#15161a';g.font='600 1.25px Saira,sans-serif';g.textAlign='center';g.fillText('Xtreme Zone',0,21.2);g.fillText('Over Zone',-14.6,18.9);g.fillText('Over Zone',14.6,18.9);
+ const s=S;if(!s)return;const col=TC[s.c.b.t];g.lineCap='round';
+ for(let i=1;i<s.trail.length;i++){const a=s.trail[i-1],b=s.trail[i];g.globalAlpha=i/s.trail.length*(b[2]?.9:.35);g.strokeStyle=b[2]?'#16b34a':col;g.lineWidth=b[2]?1.6:.7;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}g.globalAlpha=1;g.lineCap='butt';
+ const wob=s.w<.2?(.2-s.w)*3*Math.sin(s.rot*.4):0,y=s.end&&s.end!='spin'?1.5:0;
+ g.save();g.translate(s.x*(1+y*.05),s.y*(1+y*.05));g.fillStyle='#0003';g.beginPath();g.ellipse(.5,.7,2.6,2.6,0,0,TAU);g.fill();g.rotate(wob);g.scale(1,1-Math.abs(wob)*.3);g.rotate(s.rot);
+ const n=s.c.b.t=='A'?3:s.c.b.t=='B'?4:s.c.b.t=='D'?6:8,q=s.c.b.t=='A'?.75:s.c.b.t=='B'?.5:.22;g.fillStyle='#8d929c';g.beginPath();for(let i=0;i<=60;i++){const a=i/60*TAU,f=(a*n/TAU)%1,rr=2.65-q*(s.dir<0?1-f:f);g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.fill();
+ g.fillStyle=col;g.beginPath();g.arc(0,0,1.65,0,TAU);g.fill();g.fillStyle='#fff';g.fillRect(-1.3,-.22,2.6,.44);g.fillStyle='#15161a';g.beginPath();g.arc(0,0,.55,0,TAU);g.fill();g.restore()}
+function frame(t){let d=Math.min(.05,(t-last)/1000)*speed;last=t;while(d>0&&!S.end){step(S,Math.min(d,1/120));d-=1/120}draw();const m=say(S);if($('log').textContent!==m)$('log').textContent=m;raf=S.end?0:requestAnimationFrame(frame)}
+function launch(run){cancelAnimationFrame(raf);S=start(cur,$('ls').value);if(run){last=performance.now();raf=requestAnimationFrame(frame)}else{draw();$('log').textContent='Press Launch to test it.'}}
+$('go').onclick=()=>launch(true);$('ls').onchange=()=>launch(true);
+$('sp').onclick=()=>{speed=speed==1?3:1;$('sp').textContent=`Speed ${speed}x`;$('sp').setAttribute('aria-pressed',speed>1)};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+let first='';try{first=decodeURIComponent(location.hash.slice(1))||localStorage.bey||''}catch{}
+if(!first||read(first).err)first='Dran Sword 3-60F';go(first.includes(' ')?first:(x=>build(x.b,x.rk,x.bk).name)(read(first)));
+}</script></body></html>
